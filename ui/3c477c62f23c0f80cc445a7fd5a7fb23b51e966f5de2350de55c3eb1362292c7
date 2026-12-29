@@ -1,0 +1,77 @@
+/* ---------- старший режим: одиннадцать игр на очки, серии и медали ---------- */
+/* Каждая игра: SG[ключ]={n:[ru,en], d:[ru,en], L:[уровни], make(l,g)}. make добавляет в g: ground, step, draw, tap, auto (верный ход для тестов).
+   Уровень: n имя, d пояснение, t секунды (нет t: игра по ходам, g.tot шагов), goal очки, combo серия, e допустимые ошибки. */
+const SG={};
+const SR=(()=>{
+let W=0,H=0,M=0,pt=false,now=0,g=null,cur='',bg=null,run=false,shown='',DP=1;
+const cv=$('scv'),cx=cv.getContext('2d'),q=a=>Array.isArray(a)?a[S.lang=='ru'?0:1]:a,TOP=70;
+const INK='#f6efe0',GOLD='#f2b84b',RED='#e2604a',OK='#7fc29b',DARK='#1f2b2a',SH='rgba(6,14,20,.42)';
+const COL=['#e2604a','#4f9fd0','#f2b84b','#7fc06a','#b486d6','#e98fb0','#5fc4b8','#e8e0cc'],CH='ABCDEFGH',pick=a=>a[Math.random()*a.length|0],shuf=mix;
+/* рисование */
+const R=(c,x,y,w,h,r,f)=>{if(f)c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,Math.max(0,r));c.fill()},O=(c,x,y,r,f,r2=r,a=0)=>{if(f)c.fillStyle=f;c.beginPath();c.ellipse(x,y,r,r2,a,0,T);c.fill()},P=(c,f,...p)=>{c.fillStyle=f;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
+const LN=(c,co,w,f)=>{c.strokeStyle=co;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();f();c.stroke()};
+const TX=(c,s,x,y,z,f=INK,al='center',max)=>{c.fillStyle=f;c.font='900 '+z+'px Nunito,Arial,sans-serif';if(max){const w=c.measureText(s).width;if(w>max)c.font='900 '+z*max/w+'px Nunito,Arial,sans-serif'}c.textAlign=al;c.textBaseline='middle';c.fillText(s,x,y)};
+const GR=(c,...s)=>{const l=c.createLinearGradient(0,0,0,H);s.forEach((k,i)=>l.addColorStop(i/(s.length-1),k));c.fillStyle=l;c.fillRect(0,0,W,H)};
+const shade=(co,k)=>{const n=parseInt(co.slice(1),16);return'rgb('+[n>>16,n>>8&255,n&255].map(v=>Math.round(clamp(k<0?v*(1+k):v+(255-v)*k,0,255)))+')'};
+const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+/* кнопка на поле */
+const B=(c,b,f='#f6efe0')=>{const d=b.hit&&now-b.hit<.14?4:0;R(c,b.x-b.w/2,b.y-b.h/2+5,b.w,b.h,b.r||14,'rgba(6,14,20,.5)');R(c,b.x-b.w/2,b.y-b.h/2+d,b.w,b.h,b.r||14,b.f||f);if(b.s)TX(c,q(b.s),b.x,b.y+d+1,Math.min(24,b.h*.42),b.i||DARK,'center',b.w-16);if(b.p){c.save();c.translate(b.x,b.y+d);b.p(c,Math.min(b.w,b.h)/2);c.restore()}},IN=(b,x,y)=>Math.abs(x-b.x)<b.w/2+6&&Math.abs(y-b.y)<b.h/2+6;
+const arrow=(c,r,a,co=DARK)=>{c.save();c.rotate(a);P(c,co,r*.62,0,-r*.02,-r*.55,-r*.02,-r*.2,-r*.6,-r*.2,-r*.6,r*.2,-r*.02,r*.2,-r*.02,r*.55);c.restore()};
+const row=(n,y,h,w)=>{const s=Math.min(12,W*.02),bw=Math.min(w,(W-24-s*(n-1))/n);return range(n).map(i=>({x:W/2+(i-(n-1)/2)*(bw+s),y,w:bw,h}))};
+const ZV=[(f,t)=>tone(f,t,.16,.09,'triangle')];
+const snd={ok(k){const f=392*Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(7,k)]/12);ZV[0](f,0);ZV[0](f*1.5,.07)},no(){tone(210,0,.22,.1,'square',130)},tick(){tone(660,0,.04,.05,'square')},go(){tone(330,0,.12,.07,'triangle',495)},end(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3,.09,'triangle'))},big(){tone(120,0,.4,.2,'sawtooth',45);hiss(.35,900,.14)}};
+
+/* ход игры */
+function fresh(k,lv,thumb){const l=SG[k].L[lv];g={k,lv,l,thumb,t:0,sc:0,mul:1,com:0,best:0,ok:0,bad:0,done:0,tot:0,busy:0,fx:[],wait:[],sh:0,note:null,over:0,step(){},draw(){},tap(){},auto(){},ground(){},
+ hit(x,y,p=20){g.ok++;g.com++;g.best=Math.max(g.best,g.com);g.mul=Math.min(5,1+(g.com/3|0));const v=Math.round(p*g.mul);g.sc+=v;g.fx.push({x,y,vy:-M*.1,t:0,l:.9,s:'+'+v,c:'#ffe2a0'});for(let i=0;i<9;i++){const a=rnd(0,T),s=M*rnd(.1,.35);g.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,l:.5,c:pick(['#ffe2a0','#fff',GOLD])})}snd.ok(g.com)},
+ miss(x,y,p=20){g.bad++;g.com=0;g.mul=1;const v=Math.min(g.sc,p);g.sc-=v;g.sh=.25;if(x!=null)g.fx.push({x,y,vy:-M*.08,t:0,l:.9,s:v?'-'+v:'✕',c:'#ff9d86'});snd.no()},
+ later(s,f){g.busy=Math.max(g.busy,s+.02);g.wait.push({s,f})},say(s,d=1.1){g.note={s,t:d,d}},stop(){if(!g.over)g.over=1.1}};
+ SG[k].make(l,g);return g}
+function fit(){DP=Math.min(1.75,devicePixelRatio||1);W=innerWidth;H=innerHeight;M=Math.min(W,H);pt=H>W;cv.width=W*DP;cv.height=H*DP;cx.setTransform(DP,0,0,DP,0,0)}
+function paintBg(){bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const b=bg.getContext('2d');b.setTransform(DP,0,0,DP,0,0);g.ground(b)}
+function step(dt){const l=g.l;g.busy=Math.max(0,g.busy-dt);if(!g.over)g.t+=dt;for(const w of g.wait)w.s-=dt;const due=g.wait.filter(w=>w.s<=0);g.wait=g.wait.filter(w=>w.s>0);due.forEach(w=>w.f());g.step(dt);
+ for(const f of g.fx){f.t+=dt/f.l;f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt}g.fx=g.fx.filter(f=>f.t<1);g.sh=Math.max(0,g.sh-dt);if(g.note&&(g.note.t-=dt)<=0)g.note=null;
+ if(!g.over&&(l.t?g.t>=l.t:g.done>=g.tot))g.over=l.t?.35:1.1;if(g.over&&(g.over-=dt)<=0)finish()}
+function draw(c,b){if(b)c.drawImage(b,0,0,W,H);else g.ground(c);c.save();if(g.sh>0)c.translate(Math.sin(now*80)*g.sh*M*.025,Math.cos(now*91)*g.sh*M*.025);g.draw(c,now);
+ for(const f of g.fx){c.globalAlpha=1-f.t;if(f.s)TX(c,f.s,f.x,f.y,Math.max(20,M*.045),f.c);else{c.fillStyle=f.c;c.fillRect(f.x-3,f.y-3,6,6)}c.globalAlpha=1}
+ if(g.note){const n=g.note,a=Math.min(1,n.t*5,(n.d-n.t)*8+.2),z=clamp(M*.055,22,40),s=q(n.s);c.globalAlpha=a;c.font='900 '+z+'px Nunito,Arial';const w=Math.min(W-24,c.measureText(s).width+z*1.6);R(c,W/2-w/2,(g.noteY||H*.5)-z,w,z*2,z*.5,'rgba(12,22,28,.86)');TX(c,s,W/2,g.noteY||H*.5,z,'#ffe2a0','center',w-z);c.globalAlpha=1}c.restore()}
+function hud(){const l=g.l,v=g.barv!=null?g.barv:l.t?1-g.t/l.t:1-g.done/Math.max(1,g.tot),k=[g.sc,g.mul,Math.round(v*400)].join();if(k==hud.k)return;hud.k=k;$('ssc').textContent=g.sc;$('smul').textContent='×'+g.mul;$('sbar').firstChild.style.width=clamp(v,0,1)*100+'%';$('sbar').className=l.t&&l.t-g.t<10?'low':''}
+
+/* медали и уровни */
+const D=k=>{S.sr=S.sr&&typeof S.sr=='object'?S.sr:{};const d=S.sr[k]=S.sr[k]||{};d.lv=clamp(d.lv|0,0,SG[k].L.length-1);d.med=d.med||{};d.best=d.best||{};return d};
+const open1=(k,i)=>S.srAll||i==0||(D(k).med[i-1]||[]).some(Boolean),medals=k=>Object.values(D(k).med).flat().filter(Boolean).length;
+const goals=(l,r)=>l.G?l.G.map(([t,f])=>[t,!!r&&!!f(r)]):[[['Набрать '+l.goal+' очков','Score '+l.goal],r&&r.sc>=l.goal],[[l.combo+' подряд без ошибки',l.combo+' in a row'],r&&r.best>=l.combo],l.noCrash?[['Без столкновений','No collisions'],r&&!r.crash&&r.ok>=5]:[[l.e?'Ошибок не больше '+l.e:'Ни одной ошибки',l.e?(l.e==1?'1 mistake at most':l.e+' mistakes at most'):'No mistakes'],r&&r.bad<=l.e&&(!l.t||r.ok>=8)]];
+function finish(){run=false;const r=g,l=r.l,d=D(cur),m=goals(l,r).map(x=>!!x[1]),o=d.med[r.lv]||[false,false,false],isNew=m.map((x,i)=>x&&!o[i]);d.med[r.lv]=o.map((x,i)=>x||m[i]);const rec=r.sc>(d.best[r.lv]||0);if(rec)d.best[r.lv]=r.sc;S.log.push({d:day(),g:'s:'+cur,l:r.lv+1,e:r.bad,s:Math.round(r.t)});if(S.log.length>1500)S.log.splice(0,300);save();if(m.some(Boolean))snd.end();menu(r,rec,isNew)}
+function menu(r,rec,isNew){run=false;shown='menu';const d=D(cur),s=SG[cur],l=s.L[d.lv],m=goals(l,r),old=d.med[d.lv]||[];$('shud').hidden=true;$('smenu').hidden=false;$('smenu').scrollTop=0;
+ $('sttl').textContent=r?(m.some(x=>x[1])?q(['Уровень пройден','Level complete']):q(['Попробуй ещё','Try again'])):q(s.n);
+ $('slead').textContent=r?q(r.res?r.res(rec,d.best[d.lv]):[`${r.sc} очков${rec?', новый рекорд':', рекорд '+d.best[d.lv]}. Верно ${r.ok}, ошибок ${r.bad}, лучшая серия ${r.best}.`,`${r.sc} points${rec?', a new record':', record '+d.best[d.lv]}. Right ${r.ok}, mistakes ${r.bad}, best run ${r.best}.`]):q(s.d);
+ $('sgoals').innerHTML=m.map(([t,o],i)=>`<li class="${(r?o:old[i])?'on':''}${isNew&&isNew[i]?' new':''}"><i></i>${q(t)}</li>`).join('');
+ $('slv').innerHTML=s.L.map((z,i)=>`<button ${open1(cur,i)?'':'disabled'} class="${i==d.lv?'on':''}"><b>${i+1}. ${q(z.n)}</b><span>${[0,1,2].map(k=>`<i class="${(d.med[i]||[])[k]?'on':''}"></i>`).join('')}</span><small>${open1(cur,i)?q(z.d):q(['Нужна медаль на прошлом уровне','Win a medal on the level before'])}</small></button>`).join('');
+ [...$('slv').children].forEach((b,i)=>b.onclick=()=>{snd.tick();d.lv=i;save();preview();menu()});
+ const nx=r&&d.lv<s.L.length-1&&open1(cur,d.lv+1)&&m.some(x=>x[1]);$('sgo').textContent=nx?q(['Следующий уровень','Next level']):r?q(['Ещё раз','Play again']):q(['Начать','Start']);$('sgo').onclick=()=>{if(nx){d.lv++;save()}start()};
+ $('sre').hidden=!nx;$('sre').textContent=q(['Ещё раз','Play again']);$('sre').onclick=()=>start();$('sout').textContent=q(['Все игры','All games']);$('sout').onclick=home}
+function preview(){fit();fresh(cur,D(cur).lv);paintBg()}
+function start(){fit();fresh(cur,D(cur).lv);paintBg();hud.k='';$('smenu').hidden=true;$('shud').hidden=false;$('spause').textContent=q(['Пауза','Pause']);shown='play';run=true;snd.go()}
+function pause(){if(shown!='play'||!run)return;run=false;shown='pause';$('shud').hidden=true;$('smenu').hidden=false;$('sttl').textContent=q(['Пауза','Paused']);$('slead').textContent=q(SG[cur].d)+' '+q(g.l.d);$('sgoals').innerHTML=goals(g.l,g).map(([t])=>`<li><i></i>${q(t)}</li>`).join('');$('slv').innerHTML='';$('sgo').textContent=q(['Продолжить','Resume']);$('sgo').onclick=resume;$('sre').hidden=false;$('sre').textContent=q(['Начать заново','Restart']);$('sre').onclick=()=>start();$('sout').textContent=q(['Выйти','Leave']);$('sout').onclick=()=>{preview();menu()}}
+function resume(){$('smenu').hidden=true;$('shud').hidden=false;shown='play';run=true}
+function open(k){cur=k;hush();$('shome').hidden=true;$('splay').hidden=false;preview();menu()}
+
+/* экран старшего режима */
+let drawn='';
+function home(){run=false;g=null;shown='home';$('home').hidden=true;$('mode').hidden=true;$('splay').hidden=true;$('shome').hidden=false;const all=Object.keys(SG);
+ $('shall').textContent=all.reduce((a,k)=>a+medals(k),0)+' / '+all.length*15;$('sjr').textContent=q(['Младший','Junior']);$('sduo').textContent=q(['Игры вдвоём','Games for two']);
+ $('scards').innerHTML=all.map(k=>`<button id="sr-${k}"><canvas></canvas><b>${q(SG[k].n)}</b><span><i></i>${medals(k)} / 15</span></button>`).join('');for(const k of all)$('sr-'+k).onclick=()=>{snd.tick();open(k)};drawn='';thumbs()}
+/* картинка карточки: настоящая игра, снятая посреди раунда */
+const TH={};
+function thumb(k,w,h){const key=k+w+'x'+h+S.lang;if(TH[key])return TH[key];const s=[W,H,M,pt,g,cur],o=document.createElement('canvas');W=w>h*1.1?620:440;H=W*h/w;M=Math.min(W,H);pt=H>W;o.width=w*1.5;o.height=h*1.5;const c=o.getContext('2d');c.scale(o.width/W,o.height/H);c.translate(0,-H*.06);const snv=S.snd;S.snd=false;try{fresh(k,Math.min(2,SG[k].L.length-1),1);const n=(SG[k].at||2)*30;for(let i=0;i<n;i++){now+=1/30;for(const z of g.wait)z.s-=1/30;const due=g.wait.filter(z=>z.s<=0);g.wait=g.wait.filter(z=>z.s>0);due.forEach(z=>z.f());g.step(1/30)}g.note=null;g.fx=[];g.sh=0;draw(c)}finally{S.snd=snv;[W,H,M,pt,g,cur]=s}return TH[key]=o}
+function thumbs(){const L=Object.keys(SG).filter(k=>{const c=$('sr-'+k);return c&&!c.dataset.ok});if(!L.length||shown!='home')return;const el=$('sr-'+L[0]),c=el.firstChild,w=c.clientWidth,h=c.clientHeight;if(w&&h){const o=thumb(L[0],w,h);c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0);el.dataset.ok=1}setTimeout(thumbs,16)}
+
+cv.addEventListener('pointerdown',e=>{if(run&&g&&!(g.busy>0)&&!g.over)g.tap(e.clientX,e.clientY,e.pointerId)});cv.addEventListener('pointermove',e=>{if(run&&g&&g.move&&!g.over)for(const z of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e])g.move(z.clientX,z.clientY,e.pointerId)});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(g&&g.up)g.up(e.clientX,e.clientY,e.pointerId)});
+$('spause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!shown)return;if(shown=='home')home();else if(shown=='play'||shown=='pause')start();else{preview();if(!$('smenu').hidden)menu()}},160)});
+return{open,home,start,pause,thumb,get on(){return!!shown},get busy(){return shown=='play'||shown=='pause'},get g(){return g},D,medals,
+ leave(){run=false;g=null;shown='';$('shome').hidden=$('splay').hidden=true},
+ back(){if(shown=='play'){pause();return true}if(shown=='pause'||shown=='menu'){home();return true}return false},
+ frame(dt){now+=dt;if(shown=='home'||!g)return;if(run)step(dt);if(g){draw(cx,bg);if(run)hud()}},
+ sim(k,lv){cur=k;D(k).lv=lv;$('shome').hidden=true;$('splay').hidden=false;start();run=false;return g},tick(dt){now+=dt;step(dt)},paused(v){run=!v},
+ kit:()=>({W,H,M,pt,now,TOP}),lib:{R,O,P,LN,TX,GR,shade,ease,B,IN,arrow,row,snd,COL,CH,pick,shuf,q,INK,GOLD,RED,OK,DARK,SH}}})();

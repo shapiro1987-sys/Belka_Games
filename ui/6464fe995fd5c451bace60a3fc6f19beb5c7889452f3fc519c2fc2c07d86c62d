@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Belka-Shmelka</title>
-<meta name="claude:search" content="Belka-Shmelka, sixteen animated games for children in soft pastel colours. Eleven short brain games for attention, memory, planning and speed, and five games for two players on one tablet, where an older and a younger child must cooperate: a giant's bakery, a secret mechanic with a book, a shape workshop, a submarine, a mole and a bird. Talking animal hosts, English voice by default, Russian optional, results for parents.">
+<meta name="claude:search" content="Belka-Shmelka, animated brain games for children with two modes. Junior: eleven gentle games in soft pastel colours. Senior: the same skills as fast games with scores, combos, medals and five levels each, in dusk colours. Also five games for two players on one tablet, where an older and a younger child must cooperate. Talking animal hosts, English voice by default, Russian optional, results for parents.">
 <style>
 @font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(font/nunito-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(font/nunito-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -52,7 +52,7 @@ canvas{display:block;width:100%;height:100%}
 <main id="home"><canvas id="hv"></canvas><div id="top">
  <header><h1>Belka-Shmelka</h1><span class="pill"><svg viewBox="0 0 24 24"><path fill="#ffc95c" stroke="#e9a93c" stroke-width="1" stroke-linejoin="round" d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z"/></svg><span id="stars">0</span></span><button class="pill" id="adult" aria-label="Parents"><svg viewBox="0 0 24 24" fill="none" stroke="#7a6d8c" stroke-width="2.200" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button><button class="pill" id="upd" aria-label="Обновить программу"><svg viewBox="0 0 24 24" fill="none" stroke="#7a6d8c" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.500-3.500L3.500 9.500M3.500 4.500v5h5M4 13a8 8 0 0 0 14.500 3.500l2-2M20.500 19.500v-5h-5"/></svg></button></header>
  <div class="mid"><button id="hi" aria-label="Your host"><span id="bub"></span><canvas id="hc"></canvas></button><div class="right">
- <div id="tabs"><button><svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="13" fill="#f6a996"/><circle cx="15.500" cy="20" r="2.600" fill="#4a3f5c"/><circle cx="24.500" cy="20" r="2.600" fill="#4a3f5c"/><path d="M15 26q5 4 10 0" fill="none" stroke="#4a3f5c" stroke-width="2.200" stroke-linecap="round"/></svg><span></span></button><button><svg viewBox="0 0 40 40"><circle cx="27" cy="18" r="11.500" fill="#a9cbee"/><circle cx="13" cy="25" r="10" fill="#f6a996"/><circle cx="10" cy="24" r="2" fill="#4a3f5c"/><circle cx="16" cy="24" r="2" fill="#4a3f5c"/><path d="M10 28.500q3 2.500 6 0" fill="none" stroke="#4a3f5c" stroke-width="2" stroke-linecap="round"/><circle cx="27" cy="16" r="2" fill="#4a3f5c"/><circle cx="33" cy="16" r="2" fill="#4a3f5c"/><path d="M27 21q3 2.500 6 0" fill="none" stroke="#4a3f5c" stroke-width="2" stroke-linecap="round"/></svg><span></span></button></div>
+ <div id="tabs"><button><svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="13" fill="#f6a996"/><circle cx="15.500" cy="20" r="2.600" fill="#4a3f5c"/><circle cx="24.500" cy="20" r="2.600" fill="#4a3f5c"/><path d="M15 26q5 4 10 0" fill="none" stroke="#4a3f5c" stroke-width="2.200" stroke-linecap="round"/></svg><span></span></button><button><svg viewBox="0 0 40 40"><circle cx="27" cy="18" r="11.500" fill="#a9cbee"/><circle cx="13" cy="25" r="10" fill="#f6a996"/><circle cx="10" cy="24" r="2" fill="#4a3f5c"/><circle cx="16" cy="24" r="2" fill="#4a3f5c"/><path d="M10 28.500q3 2.500 6 0" fill="none" stroke="#4a3f5c" stroke-width="2" stroke-linecap="round"/><circle cx="27" cy="16" r="2" fill="#4a3f5c"/><circle cx="33" cy="16" r="2" fill="#4a3f5c"/><path d="M27 21q3 2.500 6 0" fill="none" stroke="#4a3f5c" stroke-width="2" stroke-linecap="round"/></svg><span></span></button><button class="sr"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#f2b84b"/><path d="M20 9l3.400 7 7.600 1-5.600 5.300 1.400 7.700L20 26.300 13.200 30l1.400-7.700L9 17l7.600-1z" fill="#21403c"/></svg><span></span></button></div>
  <div class="cards" id="cards"><button class="card" id="bookcard"><svg viewBox="0 0 60 48"><path d="M30 10C22 4 12 4 4 7v33c8-3 18-3 26 3 8-6 18-6 26-3V7c-8-3-18-3-26 3z" fill="#fffaf2" stroke="#b7a6e2" stroke-width="4" stroke-linejoin="round"/><path d="M30 10v33M11 16h11M11 24h11M38 16h11M38 24h11" stroke="#b7a6e2" stroke-width="3" stroke-linecap="round"/></svg><span></span></button></div></div></div>
 </div></main>
 <style>
@@ -84,7 +84,7 @@ canvas{display:block;width:100%;height:100%}
  <div><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg></button><button id="rest" aria-label="Finish"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button></div></div>
 </section>
 <style>
-#panel,#book{position:fixed;inset:0;background:var(--cream);overflow:auto;padding:20px max(16px,calc(50vw - 340px)) 32px}
+#panel,#book{position:fixed;inset:0;z-index:3;background:var(--cream);overflow:auto;padding:20px max(16px,calc(50vw - 340px)) 32px}
 #panel h2,#book h2{font-size:32px;line-height:1.1;margin-bottom:14px;font-weight:900}#panel h3,#book h3{font-size:21px;margin:26px 0 4px;font-weight:900}#panel p,#book p{margin-bottom:10px;max-width:62ch}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-width:52px;min-height:48px;padding:0 14px;border-radius:16px;background:#efe6f5;font-weight:900}.seg .on{background:#8d79c0;color:#fff}
 #res{display:grid;gap:14px;margin-bottom:12px}#res b{display:block}#res table{border-collapse:collapse;width:100%}#res td,#res th{text-align:right;padding:7px 4px;border-bottom:1px solid #e0d4ea;font-size:15px}#res th{color:var(--soft);font-size:13px}#res td:first-child,#res th:first-child{text-align:left}
@@ -100,12 +100,39 @@ canvas{display:block;width:100%;height:100%}
  <h3>Звук</h3><div class="seg" id="snd"></div>
  <h3>Музыка</h3><div class="seg" id="mus"></div>
  <h3>Уровни игр</h3><div id="lv"></div>
- <h3>Как меняется сложность</h3><p>Два чистых раунда подряд поднимают уровень, два трудных подряд опускают. В играх вдвоём хватает одного чистого раунда. После пяти раундов игра предлагает закончить. Звёзды не отнимаются, проигрыша нет.</p>
+ <h3>Старший режим</h3><p>Уровень открывается, когда на прошлом есть хотя бы одна медаль.</p><div class="seg" id="srall"></div>
+ <h3>Как меняется сложность в младшем режиме</h3><p>Два чистых раунда подряд поднимают уровень, два трудных подряд опускают. В играх вдвоём хватает одного чистого раунда. После пяти раундов игра предлагает закончить. Звёзды не отнимаются, проигрыша нет.</p>
  <div id="ver" hidden><h3>Обновления</h3><p id="vtxt"></p><button class="pill" id="vbtn"></button></div>
  <p>Голоса ведущих созданы нейросетью Supertonic 3.</p>
  <button class="pill" id="done">Готово</button></section>
 <section id="book" hidden><button class="pill" id="bookx">Close</button><div id="bookin"></div></section>
+<style>
+#shome,#splay,#mode{position:fixed;inset:0;background:#1d3835;color:#f6efe0}
+#shome{overflow-y:auto;padding:16px;background:linear-gradient(#2c4f47,#1a3230)}
+#shome header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}#shome h1{flex:1 1 220px;font-size:clamp(26px,4vw,44px);line-height:1;font-weight:900}
+.sb{min-height:50px;padding:0 18px;border-radius:12px;background:#315954;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px}.sb:active{transform:translateY(2px)}.sb svg{width:26px;height:26px}
+.md{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:19px}.md:before,#scards span i{content:"";width:18px;height:18px;border-radius:50%;background:#f2b84b;box-shadow:inset 0 0 0 4px #d6982f}
+#scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,46%),1fr));gap:14px}
+#scards button{background:#15302d;border-radius:14px;overflow:hidden;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;padding-bottom:12px}#scards button:active{transform:scale(.98)}
+#scards canvas{grid-column:1/-1;aspect-ratio:3/2;height:auto;background:#21403c}#scards b{padding-left:14px;font-size:18px;line-height:1.15;font-weight:900}#scards span{padding-right:14px;display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}
+@media(max-width:480px){#shome header{gap:8px}#shome .sb{padding:0 11px}#scards b{padding-left:10px;font-size:16px}#scards span{grid-column:1/-1;padding-left:10px}}
+#scv{position:absolute;inset:0;touch-action:none}
+#shud{position:absolute;inset:10px 12px auto;display:flex;align-items:center;gap:10px;pointer-events:none}#shud button{pointer-events:auto}#ssc{font:900 30px/1 Nunito;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.45)}#smul{font:900 21px/1 Nunito;background:#f2b84b;color:#2b2414;border-radius:8px;padding:7px 10px}
+#sbar{flex:1;height:12px;border-radius:6px;background:rgba(10,24,26,.7);overflow:hidden}#sbar i{display:block;height:100%;background:#f2b84b}#sbar.low i{background:#e2604a}
+#smenu{position:absolute;inset:0;overflow:auto;background:rgba(12,26,28,.84);padding:max(18px,5vh) 18px}#smenu>div{max-width:820px;margin:auto}#smenu h2{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:900;margin-bottom:10px}#slead{max-width:58ch;margin-bottom:18px;font-size:18px}
+#sgoals{list-style:none;padding:0;display:grid;gap:8px;margin-bottom:18px;font-size:18px}#sgoals li{display:flex;gap:10px;align-items:center}#sgoals i,#slv i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #7d9a94}#sgoals .on i,#slv i.on{background:#f2b84b;border-color:#f2b84b}#sgoals .new{color:#ffe2a0}#sgoals .new i{animation:pop .5s}
+#slv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}#slv button{min-height:124px;border-radius:12px;background:#315954;padding:10px 8px;display:grid;align-content:center;justify-items:center;gap:8px;text-align:center}#slv b{font-size:17px;line-height:1.1}#slv small{font-size:14px;line-height:1.2}#slv span{display:flex;gap:6px}#slv button:disabled{opacity:.5;cursor:default}#slv .on{box-shadow:0 0 0 3px #f2b84b}#slv span .on{box-shadow:none}
+.sa{display:flex;flex-wrap:wrap;gap:10px}#sgo{background:#f2b84b;color:#2b2414;min-width:190px;min-height:58px;font-size:20px}
+#mode{display:grid;grid-template-columns:1fr 1fr}#mode button{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 16px max(28px,6vh)}#mode canvas{position:absolute;inset:0}#mode b{position:relative;font-size:clamp(34px,6.5vmin,64px);line-height:1.05;font-weight:900}#mode span{position:relative;font-size:clamp(16px,2.6vmin,24px)}
+#mjr{background:#f9dcc8;color:#4a3f5c}#msr{background:#21403c;color:#f6efe0}#msr b,#msr span{text-shadow:0 2px 10px #0d1f1e}
+@media(orientation:portrait){#mode{grid-template-columns:none;grid-template-rows:1fr 1fr}}
+#tabs .sr{background:#21403c;color:#f6efe0;box-shadow:0 5px 0 #122624}@media(max-width:700px){#tabs svg{display:none}}
+</style>
+<section id="shome" hidden><header><h1>Belka-Shmelka</h1><span class="md" id="shall"></span><button class="sb" id="sjr"></button><button class="sb" id="sduo"></button><button class="sb" id="sadult" aria-label="Parents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button><button class="sb" id="supd" aria-label="Обновить программу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.500-3.500L3.500 9.500M3.500 4.500v5h5M4 13a8 8 0 0 0 14.500 3.500l2-2M20.500 19.500v-5h-5"/></svg></button></header><div id="scards"></div></section>
+<section id="splay" hidden><canvas id="scv"></canvas><div id="shud" hidden><span id="ssc">0</span><span id="smul">×1</span><div id="sbar"><i></i></div><button class="sb" id="spause"></button></div>
+<div id="smenu" hidden><div><h2 id="sttl"></h2><p id="slead"></p><ul id="sgoals"></ul><div id="slv"></div><div class="sa"><button class="sb" id="sgo"></button><button class="sb" id="sre"></button><button class="sb" id="sout"></button></div></div></div></section>
+<section id="mode"><button id="mjr"><canvas></canvas><b></b><span></span></button><button id="msr"><canvas></canvas><b></b><span></span></button></section>
 <div id="toast" role="status" hidden></div>
 <div id="iris"></div>
-<script src="core.js"></script><script src="art.js"></script><script src="games.js"></script><script src="duo.js"></script><script src="app.js"></script>
+<script src="core.js"></script><script src="art.js"></script><script src="games.js"></script><script src="duo.js"></script><script src="senior.js"></script><script src="senior-games.js"></script><script src="app.js"></script>
 </body></html>
