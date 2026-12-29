@@ -12,7 +12,7 @@ function pick(){let k;do k=Math.random()*HO.length|0;while(k==S.who);S.who=k;sav
 let touchedOnce=0;addEventListener('pointerdown',()=>touchedOnce=1,{once:true,capture:true});
 let line='',hello=[];function greet(loud){hello=[w('me')+nm()+'!',S.tab?w('two'):w('ask')];line=hello.join(' ');feel('hi',3);if(loud)say(...hello)}
 /* браузер не даёт звука до первого касания: приветствие звучит на нём */
-addEventListener('pointerdown',e=>{if(!self.App&&!G&&!e.target.closest('.card,#hi,#adult,#tabs'))say(...hello)},{once:true});
+addEventListener('pointerdown',e=>{if(!self.App&&!G&&!e.target.closest('.card,#hi,#adult,#upd,#tabs'))say(...hello)},{once:true});
 function home(){G=null;amb=null;pick();hush();$('book').hidden=true;$('play').hidden=true;$('home').hidden=false;MU.k=0;iris();greet(true);paint()}
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function win(clean,hard){S.log.push({d:day(),g:which,l:S[which]+1,e:G.err,s:Math.round(G.time||0)});if(S.log.length>1500)S.log.splice(0,300);const tough=G.err>1,duo=GAMES[which].duo;round++;feel('joy',99);S.stars++;streak=clean?Math.max(1,streak+1):hard?Math.min(-1,streak-1):0;
@@ -83,8 +83,12 @@ const AP=self.App&&App.version?App:null;let upd='',touched=0;
 addEventListener('pointerdown',()=>touched=Date.now(),true);
 self.onBack=()=>{if(!$('book').hidden){$('bookx').click();return true}if(!$('panel').hidden){$('done').click();return true}if(G){home();return true}return false};
 function verShow(){if(!AP)return;const t={'':['Новые версии приходят сами, когда есть интернет.','Проверить обновление'],check:['Проверяю…',''],none:['Стоит последняя версия.','Проверить ещё раз'],ui:['Новая версия загружена. Включится сама при следующем запуске.','Включить сейчас'],apk:['Есть новая версия программы. Android спросит разрешение.','Установить'],allow:['Разрешите установку для Belka-Shmelka в открывшихся настройках, вернитесь и нажмите ещё раз.','Установить'],load:['Загружаю, около минуты…',''],error:['Не получилось. Проверьте интернет и попробуйте ещё раз.','Проверить обновление']}[upd]||['',''];
- $('ver').hidden=false;$('vtxt').textContent='Версия '+AP.version()+'. '+t[0];$('vbtn').hidden=!t[1];$('vbtn').textContent=t[1];$('adult').classList.toggle('dot',upd=='apk')}
-self.onNative=m=>{if(m.t=='update'){upd=m.state;verShow()}};
+ $('ver').hidden=false;$('vtxt').textContent='Версия '+AP.version()+'. '+t[0];$('vbtn').hidden=!t[1];$('vbtn').textContent=t[1];$('upd').classList.toggle('dot',upd=='apk'||upd=='ui')}
+/* кнопка справа вверху: проверить, загрузить и сразу включить */
+let want=0,tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4500)};
+self.onNative=m=>{if(m.t!='update')return;upd=m.state;verShow();const spin=upd=='check'||upd=='load';$('upd').classList.toggle('on',spin);if(!want)return;
+ if(upd=='ui'){want=0;toast('Новая версия загружена, включаю…');setTimeout(()=>AP.restart(),900)}else if(upd=='apk'){toast('Есть новая программа. Загружаю, Android спросит разрешение.');want=0;AP.install()}else if(upd=='none'){want=0;toast('Стоит последняя версия '+AP.version())}else if(upd=='error'){want=0;toast('Не получилось. Проверьте интернет и нажмите ещё раз.')}};
+$('upd').onclick=()=>{hush();if(!AP){location.reload();return}want=1;if(upd=='ui'||upd=='apk')onNative({t:'update',state:upd});else{$('upd').classList.add('on');toast('Проверяю обновления…');AP.check()}};
 if(AP){touched=Date.now();$('vbtn').onclick=()=>upd=='ui'?AP.restart():upd=='apk'||upd=='allow'?AP.install():AP.check();verShow();
  /* новая версия включается сама, если на главном экране минуту никто не трогал */setInterval(()=>{if(upd=='ui'&&!G&&$('panel').hidden&&$('book').hidden&&!document.hidden&&Date.now()-touched>60000)AP.restart()},5000);
  setTimeout(()=>{if(!G&&!touchedOnce)say(...hello)},900);AP.ready()}
